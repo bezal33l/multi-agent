@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your Course - AI Course Creator</title>
+    <title>Tutorial Lab - Cloud/DevOps/SRE Tutorial Generator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
@@ -12,62 +12,106 @@
 <body class="course-page">
     <div class="course-container">
         <header class="course-header">
-            <a href="/" class="back-link">← Create Another Course</a>
-            <div class="logo">🎓 AI Course Creator</div>
+            <a href="/" class="back-link">← Generate Another Tutorial</a>
+            <div class="logo">⚙️ Tutorial Lab Generator</div>
         </header>
+
+        <!-- Project brief metadata bar -->
+        <div id="brief-bar" class="brief-bar hidden">
+            <div class="brief-meta">
+                <span id="brief-difficulty" class="difficulty-badge"></span>
+                <div id="brief-tools" class="brief-chips"></div>
+            </div>
+        </div>
+
         <div class="course-layout">
             <aside class="course-sidebar">
                 <div class="toc-title">Contents</div>
                 <nav>
-                    <ul id="toc-list" class="toc-list">
-                        <!-- TOC items will be injected here -->
-                    </ul>
+                    <ul id="toc-list" class="toc-list"></ul>
                 </nav>
             </aside>
             <main class="course-main">
                 <article id="course-content" class="course-content">
-                    <div class="loading-course">Loading your course...</div>
+                    <div class="loading-course">Loading your tutorial lab...</div>
                 </article>
             </main>
         </div>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const courseData = localStorage.getItem('currentCourse');
-            if (!courseData) {
+            const tutorialData = localStorage.getItem('currentTutorial');
+            const briefData    = localStorage.getItem('currentBrief');
+
+            if (!tutorialData) {
                 window.location.href = '/';
                 return;
             }
-            
+
+            // ── Render brief metadata bar ─────────────────────────────────
+            if (briefData) {
+                try {
+                    const brief = JSON.parse(briefData);
+                    const bar = document.getElementById('brief-bar');
+                    const difficultyEl = document.getElementById('brief-difficulty');
+                    const toolsEl = document.getElementById('brief-tools');
+
+                    if (brief.difficulty) {
+                        difficultyEl.textContent = brief.difficulty;
+                        difficultyEl.classList.add('difficulty-' + brief.difficulty.toLowerCase());
+                    }
+                    if (brief.tools && brief.tools.length) {
+                        toolsEl.innerHTML = brief.tools.map(t =>
+                            `<span class="tool-chip">${t}</span>`
+                        ).join('');
+                    }
+                    bar.classList.remove('hidden');
+                } catch (e) {
+                    console.warn('Could not parse brief data:', e);
+                }
+            }
+
+            // ── Render tutorial markdown ──────────────────────────────────
             const contentContainer = document.getElementById('course-content');
             const tocList = document.getElementById('toc-list');
-            
-            // Render Markdown
-            contentContainer.innerHTML = marked.parse(courseData);
-            
-            // Generate TOC from headings
+
+            // Configure marked for code highlighting
+            marked.setOptions({
+                gfm: true,
+                breaks: false,
+            });
+
+            contentContainer.innerHTML = marked.parse(tutorialData);
+
+            // Style code blocks
+            contentContainer.querySelectorAll('pre').forEach(pre => {
+                pre.classList.add('code-block');
+            });
+
+            // Style blockquotes as callout notes
+            contentContainer.querySelectorAll('blockquote').forEach(bq => {
+                bq.classList.add('callout-note');
+            });
+
+            // ── Generate TOC ──────────────────────────────────────────────
             const headings = contentContainer.querySelectorAll('h1, h2, h3');
             if (headings.length === 0) {
                 document.querySelector('.course-sidebar').style.display = 'none';
-                document.querySelector('.course-layout').style.justifyContent = 'center';
             } else {
                 headings.forEach((heading, index) => {
                     const id = 'section-' + index;
                     heading.id = id;
-                    
+
                     const li = document.createElement('li');
                     const a = document.createElement('a');
                     a.href = '#' + id;
                     a.textContent = heading.textContent;
                     a.classList.add('toc-link');
-                    if (heading.tagName === 'H1') {
-                        a.classList.add('toc-h1');
-                    } else if (heading.tagName === 'H3') {
-                        a.classList.add('toc-h3');
-                    }
-                    
-                    // Simple active state on click
+                    if (heading.tagName === 'H1') a.classList.add('toc-h1');
+                    if (heading.tagName === 'H3') a.classList.add('toc-h3');
+
                     a.addEventListener('click', () => {
                         document.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
                         a.classList.add('active');
@@ -76,6 +120,20 @@
                     li.appendChild(a);
                     tocList.appendChild(li);
                 });
+
+                // Scroll spy
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const id = entry.target.id;
+                            document.querySelectorAll('.toc-link').forEach(l => {
+                                l.classList.toggle('active', l.getAttribute('href') === '#' + id);
+                            });
+                        }
+                    });
+                }, { rootMargin: '0px 0px -60% 0px' });
+
+                headings.forEach(h => observer.observe(h));
             }
         });
     </script>

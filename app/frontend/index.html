@@ -3,46 +3,123 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Course Creator - Build a Course in Minutes</title>
+    <title>Cloud/DevOps/SRE Tutorial Lab Generator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="landing-page">
     <div class="container">
         <header>
-            <div class="logo">🎓 AI Course Creator</div>
+            <div class="logo">⚙️ Tutorial Lab Generator</div>
         </header>
-        <main class="hero-section">
-            <h1>Turn any topic into a complete course.</h1>
-            <p class="subtitle">Just enter a subject, and our team of AI agents will research, fact-check, and write a comprehensive course for you in seconds.</p>
-            
-            <form id="create-form" class="hero-form">
-                <input type="text" id="topic-input" placeholder="What do you want to learn?" autocomplete="off" required>
-                <button type="submit" id="create-button">
-                    <span>Start Building</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-5 h-5">
-                        <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
-                    </svg>
-                </button>
-            </form>
 
+        <main class="hero-section">
+
+            <!-- ── STATE 1: Entry ─────────────────────────────────────── -->
+            <div id="state-entry">
+                <h1>Build hands-on cloud,<br>DevOps &amp; SRE tutorials.</h1>
+                <p class="subtitle">
+                    Choose a curated project recommendation, or describe exactly what you want to build.
+                    Our AI agents will research, validate, and generate a full hands-on lab for you.
+                </p>
+
+                <!-- Two-path entry -->
+                <div class="entry-paths">
+                    <div class="entry-card" id="path-suggest">
+                        <div class="entry-card-icon">🗺️</div>
+                        <div class="entry-card-body">
+                            <h3>Suggest projects for me</h3>
+                            <p>Tell us a broad area and get curated project ideas to pick from.</p>
+                        </div>
+                        <div class="entry-card-arrow">→</div>
+                    </div>
+                    <div class="entry-card" id="path-custom">
+                        <div class="entry-card-icon">🎯</div>
+                        <div class="entry-card-body">
+                            <h3>I know what I want</h3>
+                            <p>Describe your specific project and we'll generate a lab for it directly.</p>
+                        </div>
+                        <div class="entry-card-arrow">→</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── STATE 2A: Suggest input ────────────────────────────── -->
+            <div id="state-suggest-input" class="hidden">
+                <button class="back-btn" id="back-from-suggest">← Back</button>
+                <h2 class="state-heading">What area do you want to explore?</h2>
+                <p class="subtitle">Enter a broad topic and we'll surface 5–8 specific project ideas for you to choose from.</p>
+                <div class="example-chips">
+                    <span class="chip" data-value="Kubernetes">Kubernetes</span>
+                    <span class="chip" data-value="observability">Observability</span>
+                    <span class="chip" data-value="CI/CD on GCP">CI/CD on GCP</span>
+                    <span class="chip" data-value="Terraform">Terraform</span>
+                    <span class="chip" data-value="SRE practices">SRE practices</span>
+                    <span class="chip" data-value="service mesh">Service Mesh</span>
+                </div>
+                <form id="suggest-form" class="hero-form">
+                    <input type="text" id="suggest-input" placeholder="e.g. Kubernetes, observability, CI/CD..." autocomplete="off" required>
+                    <button type="submit" id="suggest-button">
+                        <span>Get Suggestions</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <!-- ── STATE 2B: Custom input ─────────────────────────────── -->
+            <div id="state-custom-input" class="hidden">
+                <button class="back-btn" id="back-from-custom">← Back</button>
+                <h2 class="state-heading">Describe your project</h2>
+                <p class="subtitle">Be as specific as you like — tools, concepts, platforms. The more detail, the more precise the tutorial.</p>
+                <div class="example-chips">
+                    <span class="chip" data-value="Set up Prometheus and Grafana monitoring on GCP">Prometheus + Grafana on GCP</span>
+                    <span class="chip" data-value="Blue-green deployment on GKE with zero downtime">Blue-green on GKE</span>
+                    <span class="chip" data-value="Build a CI/CD pipeline with Cloud Build and Artifact Registry">Cloud Build CI/CD</span>
+                    <span class="chip" data-value="Configure VPC peering and Private Service Connect on GCP">VPC Peering on GCP</span>
+                </div>
+                <form id="custom-form" class="hero-form">
+                    <input type="text" id="custom-input" placeholder="e.g. Set up distributed tracing with OpenTelemetry on GKE..." autocomplete="off" required>
+                    <button type="submit" id="custom-button">
+                        <span>Generate Tutorial</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <!-- ── STATE 3: Recommendation cards ─────────────────────── -->
+            <div id="state-recommendations" class="hidden">
+                <button class="back-btn" id="back-from-recs">← Back</button>
+                <h2 class="state-heading">Pick a project to build</h2>
+                <p class="subtitle">Select one and we'll generate a full hands-on tutorial lab for it.</p>
+                <div id="recommendation-cards" class="rec-grid">
+                    <!-- Cards injected by app.js -->
+                </div>
+            </div>
+
+            <!-- ── STATE 4: Progress ──────────────────────────────────── -->
             <div id="progress-container" class="progress-container hidden">
                 <div class="agent-status">
-                    <div class="status-icon">
-                        <div class="spinner"></div>
-                    </div>
-                    <div id="status-text" class="status-text">Initializing AI squad...</div>
+                    <div class="spinner"></div>
+                    <div id="status-text" class="status-text">Initializing agents...</div>
                 </div>
                 <div class="progress-steps">
+                    <div class="step" id="step-planner">
+                        <div class="step-icon">🗺️</div>
+                        <div class="step-label">Planning</div>
+                    </div>
                     <div class="step" id="step-researcher">
                         <div class="step-icon">🔍</div>
                         <div class="step-label">Researching</div>
                     </div>
                     <div class="step" id="step-judge">
                         <div class="step-icon">⚖️</div>
-                        <div class="step-label">Fact-Checking</div>
+                        <div class="step-label">Evaluating</div>
                     </div>
                     <div class="step" id="step-builder">
                         <div class="step-icon">✍️</div>
@@ -50,6 +127,7 @@
                     </div>
                 </div>
             </div>
+
         </main>
     </div>
     <script src="app.js"></script>
